@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Animasi Kanji Mushi - Akurasi Instruksi</title>
+    <style>
+        /* Tampilan putih polos, looping otomatis, tanpa tombol */
+        body { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background-color: #ffffff; 
+            margin: 0;
+            overflow: hidden;
+        }
+
+        svg { 
+            width: 400px; 
+            height: 400px; 
+        }
+
+        path { 
+            fill: none; 
+            stroke: #000000; /* Hitam pekat */
+            stroke-width: 5; 
+            stroke-linecap: round; 
+            stroke-linejoin: round; 
+        }
+        
+        /* Gaya Nomor Urutan */
+        text { 
+            font-size: 7.5px; 
+            font-weight: bold; 
+            fill: #000000; 
+            opacity: 0; 
+            transition: opacity 0.3s; 
+            font-family: Arial, sans-serif;
+        }
+
+        .show-num { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <svg viewBox="0 0 100 100" id="kanji-svg">
+        <!-- 6 Guratan Kanji Mushi (虫) Sesuai Gambar Sumber [1] -->
+        <path id="p1" d="M28,32 L32,56" /> <!-- 1: Sisi kiri kotak -->
+        <path id="p2" d="M29,34 L78,28 L74,54" /> <!-- 2: Sisi atas & kanan kotak -->
+        <path id="p3" d="M32,56 L74,54" /> <!-- 3: Sisi bawah kotak -->
+        
+        <!-- p4 berhenti tepat di p5, tidak menembusnya -->
+        <path id="p4" d="M52,10 L52,77" /> <!-- 4: Vertikal tengah -->
+        <path id="p5" d="M20,83 L80,73" /> <!-- 5: Garis miring bawah -->
+        
+        <!-- p6 dimulai lebih rendah agar tidak menyentuh p3 -->
+        <path id="p6" d="M72,63 Q82,76 86,88" /> <!-- 6: Titik kanan bawah -->
+
+        <!-- Penempatan nomor urutan (diselaraskan agar tidak tertutup garis) -->
+        <text x="21" y="32" id="n1">1</text>
+        <text x="35" y="27" id="n2">2</text>
+        <text x="25" y="58" id="n3">3</text>
+        <text x="44" y="11" id="n4">4</text>
+        <text x="14" y="86" id="n5">5</text>
+        <text x="68" y="62" id="n6">6</text>
+    </svg>
+
+    <script>
+        const totalStrokes = 6;
+
+        function animateLoop() {
+            // 1. Reset awal: Sembunyikan semua guratan dan nomor
+            for (let i = 1; i <= totalStrokes; i++) {
+                const path = document.getElementById(`p${i}`);
+                const num = document.getElementById(`n${i}`);
+                const length = path.getTotalLength();
+                
+                path.style.transition = 'none';
+                path.style.strokeDasharray = length;
+                path.style.strokeDashoffset = length;
+                num.classList.remove('show-num');
+            }
+
+            // 2. Jalankan animasi menulis berurutan 1 sampai 6
+            let delay = 300; 
+            for (let i = 1; i <= totalStrokes; i++) {
+                setTimeout(() => {
+                    const path = document.getElementById(`p${i}`);
+                    const num = document.getElementById(`n${i}`);
+                    
+                    num.classList.add('show-num'); 
+                    path.style.transition = 'stroke-dashoffset 0.8s ease-in-out';
+                    path.style.strokeDashoffset = '0';
+                }, delay);
+                
+                delay += 1000; 
+            }
+
+            // 3. Mengulang animasi terus-menerus (looping)
+            setTimeout(animateLoop, delay + 2500);
+        }
+
+        window.onload = animateLoop;
+    </script>
+</body>
+</html>
